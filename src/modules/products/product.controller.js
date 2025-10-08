@@ -13,7 +13,39 @@ const getAllProducts = async (req, res) => {
 };
 
 // In your controller file
+const deleteProduct = async (req, res) => {
+    try {
+        // 1. Extrai o ID dos parâmetros da rota (ex: /products/123)
+        const { id } = req.params;
+        const productId = parseInt(id, 10);
 
+        // 2. Valida se o ID é um número válido
+        if (isNaN(productId)) {
+            return res.status(400).json({ error: 'O ID do produto deve ser um número válido.' });
+        }
+
+        // 3. Usa o Prisma para deletar o produto
+        await prisma.product.delete({
+            where: {
+                id: productId,
+            },
+        });
+
+        // 4. Responde com status 204 (No Content), indicando sucesso na exclusão
+        res.status(204).send();
+
+    } catch (err) {
+        // 5. Trata erros comuns, como produto não encontrado
+        if (err.code === 'P2025') {
+            // Este código de erro do Prisma indica que o registro a ser deletado não foi encontrado
+            return res.status(404).json({ error: 'Produto não encontrado.' });
+        }
+
+        // Para outros erros inesperados, retorna um erro 500
+        console.error('Falha ao deletar produto:', err);
+        res.status(500).json({ error: 'Ocorreu um erro inesperado ao deletar o produto.' });
+    }
+};
 const createProduct = async (req, res) => {
     try {
         // Data is now sourced from the request body
@@ -90,5 +122,6 @@ module.exports = {
     getAllProducts,
     createProduct,
     listCategoryIds, // Add the function here
+    deleteProduct
 };
 // ... outros controllers
