@@ -7,6 +7,7 @@ services:
     container_name: p1_api
     ports:
       - "3000:3000"
+      - "5555:5555"
     volumes:
       - .:/usr/app
       - /usr/app/node_modules

@@ -19,7 +19,26 @@ const findById = async (id) => {
 };
 
 const create = async (productData) => {
-    return prisma.product.create({ data: productData });
+    const { productCategoryId, situationId, ...rest } = productData;
+
+    // validate referenced records exist
+    if (productCategoryId) {
+        const cat = await prisma.productCategory.findUnique({ where: { id: parseInt(productCategoryId) } });
+        if (!cat) throw new Error(`Category not found with id ${productCategoryId}`);
+    }
+    if (situationId) {
+        const sit = await prisma.situation.findUnique({ where: { id: parseInt(situationId) } });
+        if (!sit) throw new Error(`Situation not found with id ${situationId}`);
+    }
+
+    return prisma.product.create({
+        data: {
+            ...rest,
+            // connect relations explicitly (matches your schema relation fields)
+            category: productCategoryId ? { connect: { id: parseInt(productCategoryId) } } : undefined,
+            situation: situationId ? { connect: { id: parseInt(situationId) } } : undefined,
+        },
+    });
 };
 
 // ... outros métodos (update, delete)
